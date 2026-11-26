@@ -132,16 +132,23 @@
 
 ## Your Development Log
 
-### Entry 1 - [Date and Time]
-**What I did**:
+### entry 1 november 26 2026 around 537 pm
 
-**Details**:
+**what i did**
 
-**Challenges**:
+added one lock for the ready queue and its map
 
-**Solution**:
+**challenge**
 
-**Time spent**:
+the draft added the same thread twice
+
+**fix**
+
+kept one insert inside the lock and used finally to release it
+
+**time spent**
+
+add actual time spent
 
 ---
 
@@ -240,7 +247,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+why two cpus could grab the same thread
 
 ## Question 2: What was the most challenging part of this assignment?
 
@@ -248,7 +255,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+how the duplicate insert happened
 
 ## Question 3: How did you overcome the challenges you faced?
 
@@ -256,7 +263,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+how i checked where each lock starts and ends
 
 ## Question 4: Where can synchronization concepts be applied in real-world applications?
 
@@ -264,7 +271,7 @@
 
 **Your Answer:** *(5-7 sentences)*
 
-[Write your answer here.]
+how a print queue has the same problem
 
 ### Optional: What would you like to learn more about?
 
@@ -302,16 +309,31 @@
 
 Verification block of the **original starter**:
 ```
-[Paste the verification block (or the exception/watchdog message) of the starter here]
+Exception in thread "CPU-1" Exception in thread "CPU-2" java.lang.NullPointerException: Cannot read field "next" because "this.next" is null
+java.lang.NullPointerException: Cannot read field "next" because "this.next" is null
+  Context switches (quanta executed)     expected 38       observed 0        ✘ MISMATCH
+  Completed processes                    expected 18       observed 0        ✘ MISMATCH
+  Total service time (ms)                expected 58553    observed 0        ✘ MISMATCH
+  Busy-waiting polls (must be 0)         expected 0        observed 0        ✔
 ```
 
-Verification block of **my final version**:
+verification after feature 1
 ```
-[Paste the verification block of your final version here (all lines ✔)]
+context switches expected 38 observed 36 mismatch
+completed processes expected 18 observed 18 pass
+total service time in ms expected 58553 observed 54553 mismatch
+busy waiting polls expected 0 observed 2 mismatch
 ```
 
-**Explanation of the timeline:**
-[Explain the lost update step by step.]
+feature 2 covers the count and service time mismatches
+
+feature 3 covers busy waiting
+
+**explanation of the timeline**
+
+cpu one and cpu two read the same count and both write the same new count
+
+one update gets lost when the reads happen before either write
 
 ## Question 2: Critical Sections and Lock Granularity
 
@@ -325,8 +347,10 @@ Verification block of **my final version**:
 
 | Critical section (variable / method) | Lock used | Why it needs protection |
 |---|---|---|
-| [e.g., `ReadyQueue.poll()`] | [lock name] | [reason] |
-| [...] | [...] | [...] |
+| `ReadyQueue.add()` | `queLock` | adds the thread and its process together |
+| `ReadyQueue.poll()` | `queLock` | keeps two cpus from taking the same thread |
+| `ReadyQueue.processOf()` | `queLock` | protects the lookup while the map can change |
+| `ReadyQueue.snapshot()` | `queLock` | keeps the queue stable while reading it |
 
 ## Question 3: Busy Waiting vs Semaphore
 
