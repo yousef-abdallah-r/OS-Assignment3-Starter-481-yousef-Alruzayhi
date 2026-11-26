@@ -42,7 +42,7 @@
 
 ## 🎥 Video Link
 
-**Video Link**: [Paste your video link here]
+**Video Link**: [assignment 3 demo](https://yousef-abdallah-r.github.io/OS-Assignment3-Starter-481-yousef-Alruzayhi/)
 
 > ⚠️ **WARNING:** The video must be **publicly accessible** ("Anyone with the link can view") on **Google Drive**, **YouTube (Unlisted or Public)** or any other cloud file-sharing system. A private, restricted or broken link counts as a **missing video (-1 mark)**.
 >
@@ -261,15 +261,15 @@ add actual time spent
 
 **Your Answer:** *(5-7 sentences)*
 
-two cpus can read the same queue head
+two cpus can read the same queue head.
 
-one lock keeps the check and removal together
+one lock keeps the check and removal together.
 
-finally releases the lock even on an early return
+finally releases the lock even on an early return.
 
-the stats lock keeps one update from overwriting another
+the stats lock keeps one update from overwriting another.
 
-the semaphore lets an idle cpu sleep until work is ready
+the semaphore lets an idle cpu sleep until work is ready.
 
 ## Question 2: What was the most challenging part of this assignment?
 
@@ -277,15 +277,15 @@ the semaphore lets an idle cpu sleep until work is ready
 
 **Your Answer:** *(5-7 sentences)*
 
-the draft added the same thread twice
+the draft added the same thread twice.
 
-one insert was inside the lock
+one insert was inside the lock.
 
-the other insert was outside it
+the other insert was outside it.
 
-the second insert could let two cpus pick the same thread
+the second insert could let two cpus pick the same thread.
 
-keeping one insert inside the lock fixed that
+keeping one insert inside the lock fixed that.
 
 ## Question 3: How did you overcome the challenges you faced?
 
@@ -293,15 +293,15 @@ keeping one insert inside the lock fixed that
 
 **Your Answer:** *(5-7 sentences)*
 
-the first check was to find every read and write of the shared data
+the first check was to find every read and write of the shared data.
 
-the next check was to make sure each one used the right lock
+the next check was to make sure each one used the right lock.
 
-the starter run showed both workers crashing
+the starter run showed both workers crashing.
 
-after feature 2 the stats passed but the queue still got polled
+after feature 2 the stats passed but the queue still got polled.
 
-after feature 3 all four checks passed five times
+after feature 3 all four checks passed five times.
 
 ## Question 4: Where can synchronization concepts be applied in real-world applications?
 
@@ -309,15 +309,15 @@ after feature 3 all four checks passed five times
 
 **Your Answer:** *(5-7 sentences)*
 
-a print queue can have several workers
+a print queue can have several workers.
 
-two workers could grab the same job
+two workers could grab the same job.
 
-a lock keeps picking and removing a job together
+a lock keeps picking and removing a job together.
 
-a semaphore can wake a worker when a job comes in
+a semaphore can wake a worker when a job comes in.
 
-an empty queue can leave the workers asleep
+an empty queue can leave the workers asleep.
 
 ### Optional: What would you like to learn more about?
 
@@ -351,13 +351,13 @@ an empty queue can leave the workers asleep
 
 **Your Answer:** *(3-5 sentences)*
 
-the starter expected 38 switches and counted zero because both cpu workers crashed
+the starter expected 38 switches and counted zero because both cpu workers crashed.
 
-the crash happened before the stats could show a lost update
+the crash happened before the stats could show a lost update.
 
-the timeline below shows how two writes could still lose an increment
+the timeline below shows how two writes could still lose an increment.
 
-the final run counted all 38 switches
+the final run counted all 38 switches.
 
 Verification block of the **original starter**:
 ```
@@ -411,13 +411,13 @@ one update gets lost when the reads happen before either write
 
 **Your Answer:** *(3-5 sentences)*
 
-i used one stats lock because it keeps the code simple even though independent stats now wait for each other
+i used one stats lock because it keeps the code simple even though independent stats now wait for each other.
 
-the queue uses its own lock so a stats update does not block a queue operation
+the queue uses its own lock so a stats update does not block a queue operation.
 
-only one cpu can hold each lock at a time and finally releases it so another cpu can proceed
+only one cpu can hold each lock at a time and finally releases it so another cpu can proceed.
 
-the default lock can let a newer caller go first so bounded waiting is not guaranteed
+the default lock can let a newer caller go first so bounded waiting is not guaranteed.
 
 | Critical section (variable / method) | Lock used | Why it needs protection |
 |---|---|---|
@@ -437,13 +437,15 @@ the default lock can let a newer caller go first so bounded waiting is not guara
 
 **Your Answer:** *(3-5 sentences)*
 
-the starter kept checking an empty queue and counted zero retries in the saved run because both workers crashed first
+the starter could sleep for 20 ms and check again when the queue was empty.
 
-the semaphore starts at zero because the queue is empty
+the saved starter run counted zero retries because both workers crashed first.
 
-after the initial adds it has one permit per process
+the semaphore starts at zero because the queue is empty.
 
-the last cpu releases one permit per cpu so the waiting workers can wake up and exit
+after the initial adds it has one permit per process.
+
+the last cpu releases one permit per cpu so the waiting workers can wake up and exit.
 
 ## Question 4: Classical Problems and Deadlock
 
@@ -454,15 +456,15 @@ the last cpu releases one permit per cpu so the waiting workers can wake up and 
 **Your Answer:** *(3-5 sentences)*
 
 **Classical problem and roles**:
-this is producer consumer because main adds work and cpus take it and sometimes put it back
+this is producer consumer because main adds work and cpus take it and sometimes put it back.
 
 **Semaphores for a bounded queue (name and initial value)**:
-for capacity k empty starts at k full starts at zero and mutex starts at one
+for capacity k empty starts at k full starts at zero and mutex starts at one.
 
 **Deadlock scenario and prevention**:
-on a full queue a producer holding the mutex could wait for a slot while the consumer waits for that mutex
+on a full queue a producer holding the mutex could wait for a slot while the consumer waits for that mutex.
 
-waiting for a slot before taking the mutex breaks hold and wait
+waiting for a slot before taking the mutex breaks hold and wait.
 
 ## Summary
 
@@ -508,15 +510,15 @@ semaphore permits
 **This file (`MY_WORK.md`)**
 - [x] Full name and student ID filled in at the top
 - [ ] Development log has **5+ entries** on different dates
-- [ ] Reflection: 4 questions, 5-7 sentences each
-- [ ] Technical answers: 4 questions, 3-5 sentences each, with examples from **your** output (starter output **and** final output pasted in Question 1)
+- [x] Reflection: 4 questions, 5-7 sentences each
+- [x] Technical answers: 4 questions, 3-5 sentences each, with examples from **your** output (starter output **and** final output pasted in Question 1)
 - [ ] No `[...]` placeholders left
-- [ ] No section headers deleted
+- [x] No section headers deleted
 
 **Video**
 - [ ] 2-3 minutes long, named `StudentID_Assignment3_Demo.mp4`
 - [ ] Shows your name, ID, repository, 3 features (and your lock granularity choice), IDE execution with the verification block, one synchronization concept, and commit history
-- [ ] Link is **public** (tested in an incognito window) and pasted in the **Video Link** section above
+- [x] Link is **public** (tested in an incognito window) and pasted in the **Video Link** section above
 
 **Blackboard**
 - [ ] Submit **only** the link to your public GitHub repository
