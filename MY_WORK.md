@@ -152,16 +152,23 @@ add actual time spent
 
 ---
 
-### Entry 2 - [Date and Time]
-**What I did**:
+### entry 2 november 26 2026 around 544 pm
 
-**Details**:
+**what i did**
 
-**Challenges**:
+used one stats lock for all three updates and all three reads
 
-**Solution**:
+**challenge**
 
-**Time spent**:
+two cpus could read the same value and overwrite each other
+
+**fix**
+
+held the lock across each update and released it in finally
+
+**time spent**
+
+add actual time spent
 
 ---
 
@@ -325,7 +332,15 @@ total service time in ms expected 58553 observed 54553 mismatch
 busy waiting polls expected 0 observed 2 mismatch
 ```
 
-feature 2 covers the count and service time mismatches
+verification after feature 2
+```
+context switches expected 38 observed 38 pass
+completed processes expected 18 observed 18 pass
+total service time in ms expected 58553 observed 58553 pass
+busy waiting polls expected 0 observed 2 mismatch
+```
+
+all three stats passed in all five runs
 
 feature 3 covers busy waiting
 
@@ -343,7 +358,13 @@ one update gets lost when the reads happen before either write
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+i used one stats lock because it keeps the code simple even though independent stats now wait for each other
+
+the queue uses its own lock so a stats update does not block a queue operation
+
+only one cpu can hold each lock at a time and finally releases it so another cpu can proceed
+
+the default lock can let a newer caller go first so bounded waiting is not guaranteed
 
 | Critical section (variable / method) | Lock used | Why it needs protection |
 |---|---|---|
@@ -351,6 +372,9 @@ one update gets lost when the reads happen before either write
 | `ReadyQueue.poll()` | `queLock` | keeps two cpus from taking the same thread |
 | `ReadyQueue.processOf()` | `queLock` | protects the lookup while the map can change |
 | `ReadyQueue.snapshot()` | `queLock` | keeps the queue stable while reading it |
+| `incrementContextSwitch()` and `getContextSwitchCount()` | `statsLock` | protects the switch count |
+| `incrementCompletedProcess()` and `getCompletedProcessCount()` | `statsLock` | protects the completed count |
+| `addServiceTime()` and `getTotalServiceTime()` | `statsLock` | protects the service time |
 
 ## Question 3: Busy Waiting vs Semaphore
 
