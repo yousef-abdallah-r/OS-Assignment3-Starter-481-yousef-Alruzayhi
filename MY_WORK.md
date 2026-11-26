@@ -132,7 +132,7 @@
 
 ## Your Development Log
 
-### entry 1 november 26 2026 around 537 pm
+### entry 1 — november 26, 2026, around 5:37 pm
 
 **what i did**
 
@@ -152,7 +152,7 @@ add actual time spent
 
 ---
 
-### entry 2 november 26 2026 around 544 pm
+### entry 2 — november 26, 2026, around 5:44 pm
 
 **what i did**
 
@@ -172,7 +172,7 @@ add actual time spent
 
 ---
 
-### entry 3 november 26 2026 around 556 pm
+### entry 3 — november 26, 2026, around 5:56 pm
 
 **what i did**
 
@@ -261,7 +261,15 @@ add actual time spent
 
 **Your Answer:** *(5-7 sentences)*
 
-why two cpus could grab the same thread
+two cpus can read the same queue head
+
+one lock keeps the check and removal together
+
+finally releases the lock even on an early return
+
+the stats lock keeps one update from overwriting another
+
+the semaphore lets an idle cpu sleep until work is ready
 
 ## Question 2: What was the most challenging part of this assignment?
 
@@ -269,7 +277,15 @@ why two cpus could grab the same thread
 
 **Your Answer:** *(5-7 sentences)*
 
-how the duplicate insert happened
+the draft added the same thread twice
+
+one insert was inside the lock
+
+the other insert was outside it
+
+the second insert could let two cpus pick the same thread
+
+keeping one insert inside the lock fixed that
 
 ## Question 3: How did you overcome the challenges you faced?
 
@@ -277,7 +293,15 @@ how the duplicate insert happened
 
 **Your Answer:** *(5-7 sentences)*
 
-how i checked where each lock starts and ends
+the first check was to find every read and write of the shared data
+
+the next check was to make sure each one used the right lock
+
+the starter run showed both workers crashing
+
+after feature 2 the stats passed but the queue still got polled
+
+after feature 3 all four checks passed five times
 
 ## Question 4: Where can synchronization concepts be applied in real-world applications?
 
@@ -285,7 +309,15 @@ how i checked where each lock starts and ends
 
 **Your Answer:** *(5-7 sentences)*
 
-how a print queue has the same problem
+a print queue can have several workers
+
+two workers could grab the same job
+
+a lock keeps picking and removing a job together
+
+a semaphore can wake a worker when a job comes in
+
+an empty queue can leave the workers asleep
 
 ### Optional: What would you like to learn more about?
 
@@ -319,7 +351,13 @@ how a print queue has the same problem
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+the starter expected 38 switches and counted zero because both cpu workers crashed
+
+the crash happened before the stats could show a lost update
+
+the timeline below shows how two writes could still lose an increment
+
+the final run counted all 38 switches
 
 Verification block of the **original starter**:
 ```
@@ -429,9 +467,12 @@ waiting for a slot before taking the mutex breaks hold and wait
 ## Summary
 
 **Key concepts I understood through these questions:**
-1.
-2.
-3.
+
+queue locking
+
+lost updates
+
+semaphore permits
 
 **Concepts I need to study more:**
 1.
@@ -451,21 +492,21 @@ waiting for a slot before taking the mutex breaks hold and wait
 **Code**
 - [x] Student ID is set in `SchedulerSimulationSync.java` (line 304)
 - [x] My code is based **only** on the starter of this repository (nothing copied from previous assignments)
-- [ ] Code compiles and runs with no errors, and terminates by itself (no `⛔ WATCHDOG`)
-- [ ] Feature 1 (ready queue lock), Feature 2 (statistics locks) and Feature 3 (semaphore, no busy waiting) all work
-- [ ] **The four verification lines are ✔ in 5 consecutive runs**
-- [ ] Every lock is released in a `finally` block
-- [ ] `RaceWindow`, `Config`, the verification block and the watchdog are **unchanged**
-- [ ] Each feature has clear comments
+- [x] Code compiles and runs with no errors, and terminates by itself (no `⛔ WATCHDOG`)
+- [x] Feature 1 (ready queue lock), Feature 2 (statistics locks) and Feature 3 (semaphore, no busy waiting) all work
+- [x] **The four verification lines are ✔ in 5 consecutive runs**
+- [x] Every lock is released in a `finally` block
+- [x] `RaceWindow`, `Config`, the verification block and the watchdog are **unchanged**
+- [x] Each feature has clear comments
 
 **Commits**
-- [ ] **At least 4 meaningful commits, ideally 7 or more**
-- [ ] **One commit per feature**
+- [x] **At least 4 meaningful commits, ideally 7 or more**
+- [x] **One commit per feature**
 - [ ] Commits are spread over **different dates** (not all in the last hour)
 - [ ] Everything is **pushed** to GitHub
 
 **This file (`MY_WORK.md`)**
-- [ ] Full name and student ID filled in at the top
+- [x] Full name and student ID filled in at the top
 - [ ] Development log has **5+ entries** on different dates
 - [ ] Reflection: 4 questions, 5-7 sentences each
 - [ ] Technical answers: 4 questions, 3-5 sentences each, with examples from **your** output (starter output **and** final output pasted in Question 1)
