@@ -172,16 +172,23 @@ add actual time spent
 
 ---
 
-### Entry 3 - [Date and Time]
-**What I did**:
+### entry 3 november 26 2026 around 556 pm
 
-**Details**:
+**what i did**
 
-**Challenges**:
+used a semaphore to make cpus wait for work
 
-**Solution**:
+**challenge**
 
-**Time spent**:
+waiting cpus still need to wake up at the end
+
+**fix**
+
+the cpu that counts the last process releases one permit per cpu
+
+**time spent**
+
+add actual time spent
 
 ---
 
@@ -342,7 +349,15 @@ busy waiting polls expected 0 observed 2 mismatch
 
 all three stats passed in all five runs
 
-feature 3 covers busy waiting
+final verification after feature 3
+```
+context switches expected 38 observed 38 pass
+completed processes expected 18 observed 18 pass
+total service time in ms expected 58553 observed 58553 pass
+busy waiting polls expected 0 observed 0 pass
+```
+
+all four checks passed in all five runs
 
 **explanation of the timeline**
 
@@ -384,7 +399,13 @@ the default lock can let a newer caller go first so bounded waiting is not guara
 
 **Your Answer:** *(3-5 sentences)*
 
-[Write your answer here.]
+the starter kept checking an empty queue and counted zero retries in the saved run because both workers crashed first
+
+the semaphore starts at zero because the queue is empty
+
+after the initial adds it has one permit per process
+
+the last cpu releases one permit per cpu so the waiting workers can wake up and exit
 
 ## Question 4: Classical Problems and Deadlock
 
@@ -395,13 +416,15 @@ the default lock can let a newer caller go first so bounded waiting is not guara
 **Your Answer:** *(3-5 sentences)*
 
 **Classical problem and roles**:
-[Name the problem; who is the producer, who is the consumer?]
+this is producer consumer because main adds work and cpus take it and sometimes put it back
 
 **Semaphores for a bounded queue (name and initial value)**:
-[Name the three semaphores and their initial values.]
+for capacity k empty starts at k full starts at zero and mutex starts at one
 
 **Deadlock scenario and prevention**:
-[Describe the scenario and the necessary condition you would break.]
+on a full queue a producer holding the mutex could wait for a slot while the consumer waits for that mutex
+
+waiting for a slot before taking the mutex breaks hold and wait
 
 ## Summary
 

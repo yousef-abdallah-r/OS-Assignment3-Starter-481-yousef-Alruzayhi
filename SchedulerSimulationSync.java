@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.Random;
 import java.util.concurrent.locks.ReentrantLock;
-// TODO (Feature 3):               import java.util.concurrent.Semaphore;
+import java.util.concurrent.Semaphore;
 
 // ANSI Color Codes for enhanced terminal output (same as Assignment 1)
 class Colors {
@@ -73,12 +73,13 @@ class SharedStats {
             statsLock.unlock();
         }    }
 
-    public static void incrementCompletedProcess() {
+    public static boolean incrementCompletedProcess() {
         statsLock.lock();
         try {
             int tmp = completedProcessCount;
             RaceWindow.pause();
             completedProcessCount = tmp + 1;
+            return completedProcessCount == totalProcesses;
         } finally {
             statsLock.unlock();
         }    }
@@ -129,7 +130,8 @@ class ReadyQueue {
     // One lock covers both the queue and the thread-to-process map.
     private final ReentrantLock queLock = new ReentrantLock();
 
-    // TODO Feature 3: declare the counting semaphore that counts the processes waiting in the ready queue here
+    // start with zero permits because the queue starts empty
+    private final Semaphore available = new Semaphore(0);
 
     // Add a process to the ready queue (new process, or a process that did not finish its quantum)
     public void add(Process process) {
@@ -143,12 +145,21 @@ class ReadyQueue {
             queLock.unlock();
         }
 
-        // TODO Feature 3: signal that one more process is available in the queue
+        // publish a permit after the thread and its mapping are in the queue
+        available.release();
 
         System.out.println(Colors.BLUE + "  ➕ " + Colors.BOLD + Colors.CYAN + process.getName() + Colors.RESET +
                 Colors.BLUE + " (Priority: " + process.getPriority() + ") added to ready queue" + Colors.RESET +
                 " │ Remaining: " + Colors.YELLOW + process.getRemainingTime() + "ms" + Colors.RESET +
                 " of " + process.getBurstTime() + "ms");
+    }
+
+    public void awaitProcess() throws InterruptedException {
+        available.acquire();
+    }
+
+    public void wakeWorkers() {
+        available.release(SharedStats.totalCPUs);
     }
 
     // Remove and return the thread at the head of the queue (or null if the queue is empty)
@@ -250,7 +261,6 @@ class Process implements Runnable {
                     " yields CPU for context switch");
         } else {
             completionTime = System.currentTimeMillis();
-            SharedStats.incrementCompletedProcess();
             System.out.println(Colors.BRIGHT_GREEN + "  ✓ " + Colors.BOLD + Colors.CYAN + name + Colors.RESET +
                     Colors.BRIGHT_GREEN + " finished execution!" + Colors.RESET);
         }
@@ -297,22 +307,19 @@ class CpuWorker extends Thread {
 
     @Override
     public void run() {
-        while (SharedStats.getCompletedProcessCount() < SharedStats.totalProcesses) {
-
-            // TODO Feature 3: replace this polling loop by a blocking wait on the counting semaphore
-            Thread thread = readyQueue.poll();
-            if (thread == null) {
-                // ⚠️ BUSY WAITING: the CPU keeps checking an empty queue instead of sleeping until
-                // a process is available. It wastes CPU time and needs the "completed == total" test above to stop.
-                SharedStats.busyWaitPolls.incrementAndGet();      // (counted for the verification block)
-                try {
-                    Thread.sleep(20);
-                } catch (InterruptedException e) {
-                    return;
-                }
-                continue;
+        while (true) {
+            try {
+                readyQueue.awaitProcess();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
             }
 
+            // shutdown permits wake workers without adding a process
+            if (SharedStats.getCompletedProcessCount() == SharedStats.totalProcesses) {
+                return;
+            }
+            Thread thread = readyQueue.poll();
             Process process = readyQueue.processOf(thread);
             System.out.println(Colors.MAGENTA + "  ┌─ [CPU-" + cpuId + "] picks " + Colors.BRIGHT_CYAN +
                     process.getName() + Colors.MAGENTA + " │ Ready queue: [" + Colors.BRIGHT_WHITE +
@@ -327,11 +334,12 @@ class CpuWorker extends Thread {
             }
 
             if (!process.isFinished()) {
-                readyQueue.add(process);         // not finished: back to the ready queue
+                readyQueue.add(process);
+            } else if (SharedStats.incrementCompletedProcess()) {
+                // only the cpu that counts the last process wakes the waiting workers
+                readyQueue.wakeWorkers();
+                return;
             }
-
-            // TODO Feature 3: when the LAST process has completed, wake up the CPUs that are blocked on the
-            // semaphore so that they can terminate (otherwise they would wait forever!)
         }
     }
 }
